@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profitable Measures of Cost and Return Analysis (with Auto-Save)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f1f8f5;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        h2 {
+            text-align: center;
+            color: #2e7d32;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+        .section-title {
+            font-size: 1.15rem;
+            color: #1b5e20;
+            border-bottom: 2px solid #a5d6a7;
+            padding-bottom: 5px;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .input-group label {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #444;
+        }
+        .input-group input {
+            padding: 10px;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            font-size: 1rem;
+            background-color: #fafafa;
+        }
+        .input-group input:focus {
+            border-color: #2e7d32;
+            background-color: #fff;
+            outline: none;
+        }
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        button {
+            flex: 1;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-calc { background-color: #2e7d32; }
+        .btn-calc:hover { background-color: #1b5e20; }
+        .btn-clear { background-color: #d32f2f; }
+        .btn-clear:hover { background-color: #c62828; }
+        
+        .status-msg {
+            text-align: center;
+            color: #388e3c;
+            font-weight: bold;
+            margin-top: 10px;
+            height: 20px;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+        }
+        .results-table th, .results-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        .results-table th {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        .results-table tr:nav-child(even) {
+            background-color: #f9f9f9;
+        }
+        .highlight {
+            font-weight: bold;
+            color: #2e7d32;
+            font-size: 1.05rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Profitable Measures of Cost & Return Analysis by AEC(Agri-biz Pioneer Team)</h2>
+    <div class="subtitle">(Local Storage စနစ်ဖြင့် Data များကို အလိုအလျောက် သိမ်းဆည်းပေးပါသည်)</div>
+    
+    <div class="section-title">၁။ အခြေခံအချက်အလက်များ ထည့်သွင်းရန် (Inputs)</div>
+    <div class="grid-inputs">
+        <div class="input-group">
+            <label>Total Material Cost (a) - MMK/ac</label>
+            <input type="number" id="cost_a" value="0" oninput="calculateAnalysis()">
+        </div>
+        <div class="input-group">
+            <label>Total Hired Labor Cost (b) - MMK/ac</label>
+            <input type="number" id="cost_b" value="0" oninput="calculateAnalysis()">
+        </div>
+        <div class="input-group">
+            <label>Interest on Cash Cost (c) - MMK/ac</label>
+            <input type="number" id="cost_c" value="0" oninput="calculateAnalysis()">
+        </div>
+        <div class="input-group">
+            <label>Total Family Labor Cost (d) - MMK/ac</label>
+            <input type="number" id="cost_d" value="0" oninput="calculateAnalysis()">
+        </div>
+        <div class="input-group">
+            <label>Gross Benefit (GB) - MMK/ac</label>
+            <input type="number" id="gb" value="0" oninput="calculateAnalysis()">
+        </div>
+        <div class="input-group">
+            <label>Average Price per basket (MMK)</label>
+            <input type="number" id="avg_price" value="0" oninput="calculateAnalysis()">
+        </div>
+        <div class="input-group">
+            <label>Average Yield per acre (Basket)</label>
+            <input type="number" id="avg_yield" value="0" oninput="calculateAnalysis()">
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-calc" onclick="saveToLocal()">ဒေတာသိမ်းဆည်းမည် (Save)</button>
+        <button class="btn-clear" onclick="clearData()">ဒေတာများဖျက်မည် (Clear)</button>
+    </div>
+    <div id="status" class="status-msg"></div>
+
+    <div class="section-title">၂။ တွက်ချက်ရရှိလာသော ရလဒ်များ (Results)</div>
+    <table class="results-table">
+        <thead>
+            <tr>
+                <th>Analysis Measure</th>
+                <th>Unit</th>
+                <th>Formula</th>
+                <th>Result</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Total Variable Cost (TVC)</td>
+                <td>MMK/ac</td>
+                <td>a + b + c + d</td>
+                <td id="res_tvc" class="highlight">0</td>
+            </tr>
+            <tr>
+                <td>Total Variable Cash Cost (TVCC)</td>
+                <td>MMK/ac</td>
+                <td>a + b + c</td>
+                <td id="res_tvcc" class="highlight">0</td>
+            </tr>
+            <tr>
+                <td>Return Above Variable Cost (or) Gross Margin</td>
+                <td>MMK/ac</td>
+                <td>GB - TVC</td>
+                <td id="res_ravc" class="highlight">0</td>
+            </tr>
+            <tr>
+                <td>Return Above Variable Cash Cost</td>
+                <td>MMK/ac</td>
+                <td>GB - TVCC</td>
+                <td id="res_ravcc" class="highlight">0</td>
+            </tr>
+            <tr>
+                <td>Benefit Cost Ratio (BCR)</td>
+                <td>Index</td>
+                <td>GB / TVC</td>
+                <td id="res_bcr" class="highlight">0</td>
+            </tr>
+            <tr>
+                <td>Return per Unit Cash Cost</td>
+                <td>Index</td>
+                <td>GB / TVCC</td>
+                <td id="res_rpucc" class="highlight">0</td>
+            </tr>
+            <tr>
+                <td>Break-even Yield</td>
+                <td>Basket/ac</td>
+                <td>TVC / Average Price per basket</td>
+                <td id="res_bey" class="highlight">0</td>
+            </tr>
+            <tr>
+                <td>Break-even Price</td>
+                <td>MMK/Basket</td>
+                <td>TVC / Average Yield per ac</td>
+                <td id="res_bep" class="highlight">0</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+// စာမျက်နှာပွင့်လာတာနဲ့ Local Storage ထဲမှာ အရင်သိမ်းထားတာရှိရင် ယူသုံးမယ်
+window.onload = function() {
+    if (localStorage.getItem('cost_analysis_data')) {
+        const data = JSON.parse(localStorage.getItem('cost_analysis_data'));
+        document.getElementById('cost_a').value = data.a;
+        document.getElementById('cost_b').value = data.b;
+        document.getElementById('cost_c').value = data.c;
+        document.getElementById('cost_d').value = data.d;
+        document.getElementById('gb').value = data.gb;
+        document.getElementById('avg_price').value = data.avg_price;
+        document.getElementById('avg_yield').value = data.avg_yield;
+        
+        showStatus("ယခင်သိမ်းဆည်းထားသော အချက်အလက်များကို ပြန်လည်ပြသပေးထားပါသည်။");
+    }
+    calculateAnalysis(); // အလိုအလျောက်တစ်ခါတည်း တွက်ပေးရန်
+};
+
+function calculateAnalysis() {
+    // Input တန်ဖိုးများကို ရယူခြင်း
+    const a = parseFloat(document.getElementById('cost_a').value) || 0;
+    const b = parseFloat(document.getElementById('cost_b').value) || 0;
+    const c = parseFloat(document.getElementById('cost_c').value) || 0;
+    const d = parseFloat(document.getElementById('cost_d').value) || 0;
+    const gb = parseFloat(document.getElementById('gb').value) || 0;
+    const avg_price = parseFloat(document.getElementById('avg_price').value) || 0;
+    const avg_yield = parseFloat(document.getElementById('avg_yield').value) || 0;
+
+    // ဓာတ်ပုံထဲက ပုံသေနည်းအသစ်အတိုင်း တွက်ချက်ခြင်း
+    const tvc = a + b + c + d;
+    const tvcc = a + b + c;
+    const ravc = gb - tvc;
+    const ravcc = gb - tvcc;
+    
+    // 0 နဲ့ စားမိပြီး Error မတက်အောင် ထိန်းချုပ်ခြင်း
+    const bcr = tvc > 0 ? (gb / tvc) : 0;
+    const rpucc = tvcc > 0 ? (gb / tvcc) : 0;
+    const bey = avg_price > 0 ? (tvc / avg_price) : 0;
+    const bep = avg_yield > 0 ? (tvc / avg_yield) : 0;
+
+    // ရလဒ်များကို ဇယားထဲထည့်ခြင်း (ငွေကြေးပမာဏကို ကော်မာ ခံပြီးပြသခြင်း)
+    document.getElementById('res_tvc').innerText = tvc.toLocaleString();
+    document.getElementById('res_tvcc').innerText = tvcc.toLocaleString();
+    document.getElementById('res_ravc').innerText = ravc.toLocaleString();
+    document.getElementById('res_ravcc').innerText = ravcc.toLocaleString();
+    document.getElementById('res_bcr').innerText = bcr.toFixed(2);
+    document.getElementById('res_rpucc').innerText = rpucc.toFixed(2);
+    document.getElementById('res_bey').innerText = bey.toFixed(2).toLocaleString();
+    document.getElementById('res_bep').innerText = bep.toFixed(2).toLocaleString();
+}
+
+// Local Storage ထဲသို့ သိမ်းဆည်းခြင်း
+function saveToLocal() {
+    const data = {
+        a: document.getElementById('cost_a').value,
+        b: document.getElementById('cost_b').value,
+        c: document.getElementById('cost_c').value,
+        d: document.getElementById('cost_d').value,
+        gb: document.getElementById('gb').value,
+        avg_price: document.getElementById('avg_price').value,
+        avg_yield: document.getElementById('avg_yield').value
+    };
+    localStorage.setItem('cost_analysis_data', JSON.stringify(data));
+    showStatus("💾 ဒေတာများကို Browser ထဲတွင် အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ။");
+}
+
+// ဒေတာများ အားလုံးကို ဖျက်ပစ်ခြင်း
+function clearData() {
+    if (confirm("ဒေတာအားလုံးကို ဖျက်ပစ်ရန် သေချာပါသလား?")) {
+        localStorage.removeItem('cost_analysis_data');
+        document.getElementById('cost_a').value = 0;
+        document.getElementById('cost_b').value = 0;
+        document.getElementById('cost_c').value = 0;
+        document.getElementById('cost_d').value = 0;
+        document.getElementById('gb').value = 0;
+        document.getElementById('avg_price').value = 0;
+        document.getElementById('avg_yield').value = 0;
+        calculateAnalysis();
+        showStatus("❌ ဒေတာများကို အားလုံးဖျက်သိမ်းပြီးပါပြီ။");
+    }
+}
+
+// သတိပေးစာတန်း ပြသရန်
+function showStatus(msg) {
+    const status = document.getElementById('status');
+    status.innerText = msg;
+    setTimeout(() => { status.innerText = ""; }, 4000); // ၄ စက္ကန့်ကြာရင် စာတန်းဖျောက်မယ်
+}
+</script>
+
+</body>
+</html>
